@@ -1,0 +1,20 @@
+# Dashboard Streamlit. `docker compose config -q` valida o arquivo.
+# Sem segredos: as APIs do Banco Central são públicas. O MLflow roda localmente com
+# SQLite (`make track`) e não faz parte da imagem; se for compartilhado, suba um
+# servidor MLflow + Postgres (ver a skill containerizing-ml-apps).
+services:
+  app:
+    build: .
+    image: painel-macro-bcb:${APP_VERSION:-dev}
+    volumes:
+      - appdata:/app/data # coleta do BCB persiste entre reinícios; nunca vai para a imagem
+    ports:
+      - "127.0.0.1:8501:8501" # só na máquina local
+    read_only: true # sistema de arquivos imutável; só /tmp, logs e data são graváveis
+    tmpfs:
+      - /tmp
+      - /app/logs:uid=10001,gid=10001
+    restart: unless-stopped
+
+volumes:
+  appdata:

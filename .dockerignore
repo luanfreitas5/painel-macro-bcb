@@ -1,0 +1,12 @@
+# Lista de permissão: ignora tudo e libera só o que a imagem precisa.
+# Assim .venv (do host), .env, data/, mlruns/, reports/ e .git nunca entram no contexto.
+*
+!pyproject.toml
+!uv.lock
+!src/
+!app/
+!configs/
+
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
