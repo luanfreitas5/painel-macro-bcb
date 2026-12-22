@@ -12,3 +12,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Análise do erro de projeção do Focus por horizonte (viés, MAE, RMSE, IC 95%).
 - Dashboard Streamlit com seleção de período e séries, gráficos Plotly e aba do Focus.
 - Testes, CI (lint, tipos, segurança, testes) e pre-commit.
+- Rastreamento com MLflow (SQLite): comando `track`, tags `git_sha`/`data_hash`/`seed` e `reports/metrics`.
+- Model Card e Datasheets em `reports/`; `Dockerfile` e `docker-compose.yml` do dashboard.
+
+### Changed
+
+- Logging via `dictConfig` (`configs/logging.yaml`), arquivo com rotação diária e console compartilhado com as barras de progresso; nova opção `--log-level`.
+- `pyproject.toml` com grupos `dev`, `quality`, `notebooks` e `tracking`; `Makefile` e pre-commit no formato dos templates (`make check` espelha o CI).
+- `reports/` deixou de ser ignorado pelo Git.

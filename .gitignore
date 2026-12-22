@@ -104,4 +104,4 @@ CLAUDE.local.md
 # *.xlsx
 # *.feather
 
-reports/
+# reports/ é versionado (métricas JSON, Model Card, Datasheets e figuras).
