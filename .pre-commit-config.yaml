@@ -3,10 +3,11 @@
 # commit. Type checking (basedPyright), segurança (bandit) e complexidade
 # (xenon/radon) rodam no CI, conforme o CLAUDE.md.
 #
-# Setup:
-#   uv run pre-commit install
-#   uv run pre-commit install --hook-type commit-msg   # ativa o commitizen
-#   uv run detect-secrets scan > .secrets.baseline      # gera o baseline
+# Pesado (tipos, segurança, complexidade, suíte completa): `make check` e CI.
+#
+# Setup (ou `make install`):
+#   uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
+# Atualizar as versões: `make update-hooks` (pre-commit autoupdate).
 # =============================================================================
 
 default_install_hook_types: [pre-commit, commit-msg]
@@ -63,4 +64,5 @@ repos:
         entry: uv run pytest -m smoke -q --no-cov
         language: system
         pass_filenames: false
+        types: [python]
         stages: [pre-commit]

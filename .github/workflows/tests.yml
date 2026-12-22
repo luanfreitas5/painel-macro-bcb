@@ -1,8 +1,10 @@
 # =============================================================================
 # Tests — pytest na matriz Python (3.10–3.13) × SO (ubuntu/windows).
 # Cobertura mínima de 80% é garantida pelo fail_under do coverage (pyproject).
-# Os testes não acessam a rede (dados sintéticos e coletores injetados).
 # O upload para o Codecov roda apenas uma vez (ubuntu + 3.12).
+# Python 3.14 fica de fora até o numba (dependência transitiva do shap)
+# publicar suporte a ela.
+# Os testes usam apenas dados sintéticos: nada é baixado do INEP no CI.
 # =============================================================================
 name: Tests
 
@@ -22,8 +24,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v7
 

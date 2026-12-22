@@ -11,7 +11,7 @@ on:
     branches: [main, develop]
   pull_request:
   schedule:
-    - cron: "0 6 * * 1"   # toda segunda 06:00 UTC
+    - cron: "0 6 * * 1"   # toda segunda 06:00 UTC (Dependabot roda no domingo)
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -57,6 +57,25 @@ jobs:
           python-version: "3.12"
       - run: uv sync --dev
       - run: uv run bandit -r src -c pyproject.toml
+      # Bloqueante: só dependências de runtime (o que vai para produção).
+      - name: pip-audit (runtime)
+        run: |
+          uv export --no-dev --no-emit-project --frozen -o requirements-runtime.txt
+          uv run pip-audit -r requirements-runtime.txt --no-deps --disable-pip
+
+  security-dev:
+    name: Security (pip-audit, dev — informativo)
+    runs-on: ubuntu-latest
+    # Avisos em ferramentas de dev não devem barrar PRs; aparecem como alerta.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+          python-version: "3.12"
+      - run: uv sync --dev
       - run: uv run pip-audit
 
   quality:

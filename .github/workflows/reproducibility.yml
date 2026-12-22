@@ -3,7 +3,9 @@
 # refletem exatamente o que está versionado:
 #   1) uv.lock sincronizado com pyproject.toml (senão `uv sync` no CI/máquina
 #      de outro dev resolveria versões diferentes silenciosamente);
-#   2) notebooks sem outputs sujos e lintados com o mesmo Ruff do resto do
+#   2) requirements.txt (gerado por `make export`) idêntico ao exportado do
+#      uv.lock, para quem instala com pip não receber versões defasadas;
+#   3) notebooks sem outputs sujos e lintados com o mesmo Ruff do resto do
 #      código (nbstripout/nbqa já são dependências do projeto, mas não
 #      rodavam em CI até agora).
 #
@@ -38,6 +40,14 @@ jobs:
 
       - name: Falhar se uv.lock estiver desatualizado
         run: uv lock --check
+
+      - name: Falhar se requirements.txt divergir do uv.lock
+        run: |
+          uv export --no-hashes --frozen -o /tmp/requirements.expected.txt
+          diff -u -I '^#' requirements.txt /tmp/requirements.expected.txt || {
+            echo "::error::requirements.txt desatualizado. Rode 'make export' e faça commit."
+            exit 1
+          }
 
   notebooks:
     name: Notebooks limpos e lintados
