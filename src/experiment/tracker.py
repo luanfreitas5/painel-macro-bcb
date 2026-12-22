@@ -7,7 +7,7 @@ run registra a **avaliação**: nada é logado com ``log_model`` e não há assi
 import hashlib
 import json
 import logging
-import subprocess
+import subprocess  # nosec B404
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
