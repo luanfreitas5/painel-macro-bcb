@@ -4,7 +4,7 @@
 [![Tests](https://github.com/luanfreitas5/painel-macro-bcb/actions/workflows/tests.yml/badge.svg)](https://github.com/luanfreitas5/painel-macro-bcb/actions/workflows/tests.yml)
 [![codecov](https://codecov.io/gh/luanfreitas5/painel-macro-bcb/graph/badge.svg)](https://codecov.io/gh/luanfreitas5/painel-macro-bcb)
 [![License](https://img.shields.io/github/license/luanfreitas5/painel-macro-bcb)](LICENSE)
-![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue) <!-- = matriz do CI (tests.yml) -->
+![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue) <!-- = matriz do CI (tests.yml) -->
 
 > **Resultado:** a mediana do Focus erra o IPCA mensal em **MAE = 0,082 p.p. (IC 95%: 0,072–0,092)** no mês corrente e **0,265 p.p. (0,231–0,299)** a 12 meses, com viés de **−0,088 p.p. (−0,137 a −0,039)** em 12 meses (n = 189), em 202 meses de jan/2010 a out/2026. **Baseline simples (ex.: IPCA do mês anterior): ainda não calculado**, então este resultado descreve o erro do Focus, mas não prova que ele supera uma regra ingênua.
 
