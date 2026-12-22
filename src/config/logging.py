@@ -1,37 +1,91 @@
-"""Configuração de logging com handler Rich no console e arquivo diário."""
+"""Configuração única de logging: console Rich + arquivo diário, via ``dictConfig``.
+
+Módulos
+-------
+- ``configure_logging``: aplica ``configs/logging.yaml``; chamar apenas no ponto de entrada.
+- ``create_console_handler`` e ``create_daily_file_handler``: fábricas referenciadas pelo YAML.
+- ``CONSOLE``: console compartilhado entre o ``RichHandler`` e as barras de progresso.
+"""
 
 import logging
-from datetime import date
+import logging.config
+from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
+from typing import Any
 
+import yaml
+from rich.console import Console
 from rich.logging import RichHandler
 
-from config.paths import LOGS_DIR
+from config.paths import ROOT
+
+LOGGING_CONFIG_FILE = ROOT / "configs" / "logging.yaml"
+CONSOLE = Console(stderr=True)  # compartilhado por RichHandler e rich.progress
 
 
-def configure_logging(level: str = "INFO", logs_dir: Path = LOGS_DIR) -> None:
-    """Configura o logging do projeto (console Rich + arquivo ``log_YYYY-MM-DD.log``).
+def create_console_handler() -> RichHandler:
+    """Cria o handler de console ligado ao console compartilhado."""
+    return RichHandler(console=CONSOLE, rich_tracebacks=True, show_path=True, markup=False)
+
+
+def _rename_rotated(default_name: str) -> str:
+    """Converte ``logs/log.log.2026-09-27`` em ``logs/log_2026-09-27.log``."""
+    path = Path(default_name)
+    stem, date_str = path.name.split(".log.")
+    return str(path.with_name(f"{stem}_{date_str}.log"))
+
+
+def create_daily_file_handler(filename: str, backup_count: int = 30) -> TimedRotatingFileHandler:
+    """Cria o handler de arquivo com rotação diária à meia-noite.
 
     Parameters
     ----------
-    level : str, optional
-        Nível de log (``DEBUG``, ``INFO``, ``WARNING`` ou ``ERROR``), by default ``"INFO"``.
-    logs_dir : Path, optional
-        Diretório dos arquivos de log, by default ``<raiz>/logs``.
+    filename : str
+        Caminho do arquivo ativo, relativo à raiz do projeto.
+    backup_count : int, optional
+        Quantidade de arquivos diários mantidos, by default 30.
+
+    Returns
+    -------
+    TimedRotatingFileHandler
+        Handler que rotaciona para ``log_YYYY-MM-DD.log``.
 
     Examples
     --------
-    >>> configure_logging("DEBUG")
+    >>> handler = create_daily_file_handler("logs/log.log")
     """
-    logs_dir.mkdir(parents=True, exist_ok=True)
-    log_file = logs_dir / f"log_{date.today():%Y-%m-%d}.log"
-    file_handler = logging.FileHandler(log_file, encoding="utf-8")
-    file_handler.setFormatter(
-        logging.Formatter("%(asctime)s \t %(levelname)s \t %(name)s \t %(message)s")
+    path = ROOT / filename
+    path.parent.mkdir(parents=True, exist_ok=True)  # dictConfig falha se o diretório não existe
+    handler = TimedRotatingFileHandler(
+        path, when="midnight", backupCount=backup_count, encoding="utf-8"
     )
-    logging.basicConfig(
-        level=level,
-        format="%(name)s - %(message)s",
-        handlers=[RichHandler(rich_tracebacks=True, show_path=False), file_handler],
-        force=True,
-    )
+    handler.namer = _rename_rotated
+    return handler
+
+
+def configure_logging(level: str | None = None, config_path: Path = LOGGING_CONFIG_FILE) -> None:
+    """Aplica a configuração de logging do YAML. Chamar apenas no ponto de entrada.
+
+    Parameters
+    ----------
+    level : str | None, optional
+        Sobrescreve o nível do root (ex.: ``--log-level DEBUG``), by default None.
+    config_path : Path, optional
+        YAML no formato dictConfig, by default ``configs/logging.yaml``.
+
+    Raises
+    ------
+    FileNotFoundError
+        Se o YAML não existir.
+    ValueError
+        Se o YAML ou o nível forem inválidos.
+
+    Examples
+    --------
+    >>> configure_logging(level="DEBUG")
+    """
+    config: dict[str, Any] = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    if level is not None:
+        config["root"]["level"] = level.upper()
+    logging.config.dictConfig(config)  # substitui os handlers do root: chamar de novo não duplica
+    logging.captureWarnings(True)  # warnings.warn() passa pelos mesmos handlers

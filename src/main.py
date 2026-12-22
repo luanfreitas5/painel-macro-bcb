@@ -30,11 +30,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     Returns
     -------
     argparse.Namespace
-        Comando, caminho da configuração, diretório de dados e flag ``force``.
+        Comando, caminho da configuração, nível de log, diretório de dados e flag ``force``.
     """
     parser = argparse.ArgumentParser(description="Painel macro BCB — pipeline de dados")
     parser.add_argument("command", choices=["ingest", "transform", "run"])
     parser.add_argument("--config", type=Path, default=CONFIG_FILE, help="YAML de configuração")
+    parser.add_argument(
+        "--log-level",
+        choices=["DEBUG", "INFO", "WARNING", "ERROR"],
+        default=None,
+        help="Sobrescreve log.level de configs/config.yaml",
+    )
     parser.add_argument("--data-dir", type=Path, default=None, help="Raiz de data/ (camadas)")
     parser.add_argument("--force", action="store_true", help="Ignora o cache local da ingestão")
     return parser.parse_args(argv)
@@ -50,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     """
     args = parse_args(argv)
     settings = load_settings(args.config)
-    configure_logging(settings.log.level)
+    configure_logging(args.log_level or settings.log.level)
     layout = DataLayout(args.data_dir) if args.data_dir else DataLayout.default()
 
     if args.command == "ingest":

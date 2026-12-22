@@ -22,6 +22,7 @@ from analysis.focus_error import (
     select_forecasts,
     summarize_errors,
 )
+from config.logging import CONSOLE
 from config.paths import DataLayout
 from config.settings import Settings
 from constants.datasets import (
@@ -49,7 +50,7 @@ GOLD_FILES = (GOLD_PANEL, GOLD_FOCUS_ERRORS, GOLD_FOCUS_SUMMARY)
 
 
 def _build_progress() -> Progress:
-    """Cria a barra de progresso padrão do projeto (rich)."""
+    """Cria a barra de progresso padrão, no console compartilhado com o logging."""
     return Progress(
         SpinnerColumn(),
         TextColumn("[bold blue]{task.description}"),
@@ -58,6 +59,7 @@ def _build_progress() -> Progress:
         TaskProgressColumn(),
         TimeElapsedColumn(),
         TimeRemainingColumn(),
+        console=CONSOLE,
     )
 
 
