@@ -9,7 +9,7 @@ name = "painel-macro-bcb"
 version = "0.1.0"
 description = "Painel de indicadores macroeconômicos do Banco Central e análise do erro de projeção do Focus para o IPCA."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.10, <3.15"
 license = { text = "MIT" }
 authors = [{ name = "Luan Freitas", email = "luan.mgf@gmail.com" }]
 keywords = ["bcb", "banco-central", "focus", "ipca", "selic", "macroeconomia", "streamlit", "polars"]
@@ -50,38 +50,42 @@ dependencies = [
 # `pythonpath = ["src"]`; `src/main.py` e `app/streamlit_app.py` ajustam o
 # `sys.path` ao serem executados diretamente.
 package = false
+# `uv sync` instala estes grupos; a imagem Docker usa `--no-default-groups` (só runtime).
+default-groups = ["dev", "quality", "notebooks", "tracking"]
 
 # --- Dependências de desenvolvimento (não publicadas; PEP 735) --------------
 [dependency-groups]
+# Ciclo de desenvolvimento: lint, tipos, testes, hooks e releases
 dev = [
-    # Lint + format
     "ruff>=0.5",
-    # Type checking (roda no CI, não no pre-commit)
-    "basedpyright>=1.13",
-    # Segurança (roda no CI)
-    "bandit>=1.7",
-    "pip-audit>=2.7",
+    "basedpyright>=1.13",       # roda no CI e em `make check`, não no pre-commit
+    "pytest>=8.2",
+    "pytest-cov>=5.0",
+    "hypothesis>=6.100",
+    "pre-commit>=3.7",
+    "commitizen>=4.16.5",
     "detect-secrets>=1.5",
-    # Qualidade / complexidade / docstrings
+]
+# Checagens pesadas: rodam no CI e em `make check`
+quality = [
+    "bandit[toml]>=1.7",
     "vulture>=2.11",
     "refurb>=2.0",
     "xenon>=0.9",
     "radon>=6.0",
     "interrogate>=1.7",
-    # Testes
-    "pytest>=8.2",
-    "pytest-cov>=5.0",
-    "hypothesis>=6.100",
-    # Notebooks
+    "pip-audit>=2.7",
+]
+# Exploração: fora da imagem Docker
+notebooks = [
     "nbqa>=1.8",
     "nbstripout>=0.7",
     "matplotlib>=3.10.9",           # apenas nos notebooks de exploração
     "ipykernel>=7.3.0",
     "jupyterlab>=4.6.3",
-    # Workflow
-    "pre-commit>=3.7",
-    "commitizen>=4.16.5",
 ]
+# Rastreamento de experimentos (MLflow com backend SQLite); fora da imagem do app
+tracking = ["mlflow>=3.0"]
 
 
 # =============================================================================
@@ -125,7 +129,7 @@ ignore = [
 
 [tool.ruff.lint.isort]
 # `src/` é a raiz de importação: os módulos de primeira parte ficam direto em `src/`.
-known-first-party = ["analysis", "config", "constants", "exceptions", "ingestion", "pipelines", "transformation"]
+known-first-party = ["analysis", "config", "constants", "exceptions", "experiment", "ingestion", "pipelines", "transformation"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
@@ -157,6 +161,7 @@ reportMissingImports = "warning"
 # =============================================================================
 [tool.bandit]
 exclude_dirs = ["tests", "notebooks", ".venv"]
+# subprocess com argumentos fixos (git) é anotado com `# nosec` onde usado.
 
 # =============================================================================
 # VULTURE — detecção de código morto
@@ -182,6 +187,7 @@ ignore = [
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = [
+    "-ra",
     "--strict-markers",
     "--cov=src",
     "--cov-report=term-missing",
@@ -207,6 +213,7 @@ omit = [
 [tool.coverage.report]
 fail_under = 80
 show_missing = true
+exclude_also = ["if __name__ == .__main__.:"]
 
 # =============================================================================
 # INTERROGATE — cobertura de docstrings
