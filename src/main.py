@@ -5,6 +5,7 @@ Uso
     python src/main.py ingest            # bronze (idempotente, com cache)
     python src/main.py transform         # silver + gold + erro do Focus
     python src/main.py run --force       # tudo, ignorando o cache local
+    python src/main.py track             # run no MLflow + reports/metrics (exige árvore Git limpa)
 """
 
 import argparse
@@ -16,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from config.logging import configure_logging
 from config.paths import CONFIG_FILE, DataLayout
 from config.settings import load_settings
+from experiment.tracker import run_focus_error_tracking
 from pipelines.workflow import run_ingestion, run_pipeline, run_transformation
 
 
@@ -33,7 +35,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         Comando, caminho da configuração, nível de log, diretório de dados e flag ``force``.
     """
     parser = argparse.ArgumentParser(description="Painel macro BCB — pipeline de dados")
-    parser.add_argument("command", choices=["ingest", "transform", "run"])
+    parser.add_argument("command", choices=["ingest", "transform", "run", "track"])
     parser.add_argument("--config", type=Path, default=CONFIG_FILE, help="YAML de configuração")
     parser.add_argument(
         "--log-level",
@@ -63,6 +65,8 @@ def main(argv: list[str] | None = None) -> int:
         run_ingestion(settings, layout, force=args.force)
     elif args.command == "transform":
         run_transformation(settings, layout)
+    elif args.command == "track":
+        run_focus_error_tracking(settings, layout)
     else:
         run_pipeline(settings, layout, force=args.force)
     return 0

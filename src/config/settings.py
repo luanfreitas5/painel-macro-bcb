@@ -41,6 +41,16 @@ class LogSettings(BaseModel):
     level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
 
+class ExperimentSettings(BaseModel):
+    """Parâmetros do rastreamento de experimentos (MLflow com backend SQLite)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    tracking_uri: str = "sqlite:///mlruns/mlflow.db"
+    experiment_name: str = "focus-ipca-error"
+    seed: int = 42
+
+
 class Settings(BaseModel):
     """Configuração global do projeto."""
 
@@ -49,6 +59,7 @@ class Settings(BaseModel):
     ingestion: IngestionSettings = IngestionSettings()
     focus: FocusSettings = FocusSettings()
     log: LogSettings = LogSettings()
+    experiment: ExperimentSettings = ExperimentSettings()
 
 
 def load_settings(path: Path = CONFIG_FILE) -> Settings:

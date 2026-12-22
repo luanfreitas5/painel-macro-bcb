@@ -16,4 +16,9 @@ focus:
   max_horizon_months: 12   # horizontes avaliados: 0 (mês corrente) até N meses à frente
 
 log:
-  level: INFO              # DEBUG | INFO | WARNING | ERROR
+  level: INFO              # DEBUG | INFO | WARNING | ERROR (detalhes dos handlers em configs/logging.yaml)
+
+experiment:
+  tracking_uri: sqlite:///mlruns/mlflow.db   # sempre banco de dados, nunca o file store ./mlruns
+  experiment_name: focus-ipca-error
+  seed: 42                                    # registrado como tag do run (a análise é determinística)
