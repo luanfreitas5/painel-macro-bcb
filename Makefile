@@ -62,7 +62,7 @@ typecheck:  ## Type checking estático (basedPyright)
 
 security:  ## Análise de segurança (bandit + pip-audit)
 	uv run bandit -c pyproject.toml -r src
-	uv run pip-audit
+	uv run pip-audit --ignore-vuln CVE-2026-137940  # pillow sem correção; ver ci.yml
 
 quality:  ## Código morto, modernização, complexidade e docstrings
 	uv run vulture

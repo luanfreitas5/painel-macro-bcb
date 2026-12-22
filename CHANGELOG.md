@@ -4,6 +4,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 [SemVer](https://semver.org/lang/pt-BR/). Atualizado pelo commitizen (`make release`).
 
 ## [Unreleased]
+### Security
+- `pip-audit` ignora temporariamente a CVE-2026-137940 (pillow 13.0.0, sem versão corrigida no PyPI; `PIL.ImageMath` não é usado no projeto).
 
 ### Added
 
